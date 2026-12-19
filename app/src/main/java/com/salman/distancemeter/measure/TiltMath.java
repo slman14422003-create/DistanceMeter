@@ -22,4 +22,15 @@ public final class TiltMath {
         }
         return Math.toDegrees(Math.asin(s));
     }
+
+    /**
+     * Compass azimuth (0..360, clockwise from north) of a world vector with x = east, y = north.
+     */
+    public static double azimuthDeg(double east, double north) {
+        if (Math.abs(east) < 1e-9 && Math.abs(north) < 1e-9) {
+            return Double.NaN;
+        }
+        double a = Math.toDegrees(Math.atan2(east, north));
+        return (a + 360.0) % 360.0;
+    }
 }

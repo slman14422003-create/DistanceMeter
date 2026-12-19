@@ -9,6 +9,7 @@ public final class RecordType {
     public static final String WALK = "walk";
     public static final String AREA = "area";
     public static final String FAR = "far";
+    public static final String POINTS = "points";
 
     public static final String UNIT_AUTO = "AUTO";
     public static final String UNIT_SQM = "SQM";

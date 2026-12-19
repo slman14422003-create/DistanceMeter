@@ -36,3 +36,12 @@ KNOWN LIMITS
   - Walking tracking pauses while the app is in the background (no foreground service by design).
   - Known-object mode assumes the preview covers the full sensor height in portrait.
   - Real backdrop blur needs Android 12+; older versions use a dimmed fallback.
+
+TWO-POINT MODE (added)
+  - Default mode "Two points": aim the center ring, press Add point twice, the distance is drawn between the points.
+  - Uses ARCore (com.google.ar:core:1.44.0, optional: the app still installs on devices without it).
+  - If the device is not supported or ARCore fails to start, the app falls back automatically to sensors:
+    tilt + compass, both points must be on the ground, phone height is used (5-10 percent error).
+  - ARCore cannot be forced onto unsupported devices; the sensor fallback is what covers them.
+  - Test on an ARCore device: move slowly until surfaces are found, add two points on a table edge, compare with a ruler.
+  - Test fallback: use a non-ARCore device or an emulator without AR; the note text changes and the height field appears.

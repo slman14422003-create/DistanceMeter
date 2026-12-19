@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.salman.distancemeter.R;
+import com.salman.distancemeter.ar.ArMeasureController;
+import com.salman.distancemeter.ar.ArSupport;
 import com.salman.distancemeter.camera.CameraController;
 import com.salman.distancemeter.camera.FocalInfo;
 import com.salman.distancemeter.data.HistoryStore;
@@ -26,11 +28,13 @@ import com.salman.distancemeter.databinding.FragmentMeasureBinding;
 import com.salman.distancemeter.measure.CalcError;
 import com.salman.distancemeter.measure.CalcResult;
 import com.salman.distancemeter.measure.GroundDistanceCalculator;
+import com.salman.distancemeter.measure.GroundPointsCalculator;
 import com.salman.distancemeter.measure.HeightCalculator;
 import com.salman.distancemeter.measure.KnownObjectDistanceCalculator;
 import com.salman.distancemeter.measure.LengthUnit;
 import com.salman.distancemeter.measure.MeasureMode;
 import com.salman.distancemeter.measure.ReferenceScaleCalculator;
+import com.salman.distancemeter.sensors.HeadingSensor;
 import com.salman.distancemeter.sensors.TiltSensor;
 import com.salman.distancemeter.util.Feedback;
 import com.salman.distancemeter.util.InsetsUtil;
@@ -53,6 +57,10 @@ public class MeasureFragment extends BaseTabFragment
     private HistoryStore history;
     private TiltSensor tilt;
     private CameraController camera;
+    private HeadingSensor heading;
+    private ArMeasureController ar;
+    private boolean arUsable;
+    private boolean arActive;
     private FocalInfo focalInfo;
     private double elevation = Double.NaN;
     private double lastMeters = Double.NaN;
@@ -83,11 +91,16 @@ public class MeasureFragment extends BaseTabFragment
         history = new HistoryStore(requireContext());
         tilt = new TiltSensor(requireContext());
         camera = new CameraController();
+        heading = new HeadingSensor(requireContext());
+        ar = new ArMeasureController(requireContext());
         vm = new ViewModelProvider(requireActivity()).get(MeasureViewModel.class);
+
+        arUsable = !vm.arFailed && ArSupport.isSupported(requireContext());
+        ar.attach(b.arSurface, b.arOverlay, arListener);
 
         if (!vm.initialized) {
             vm.initialized = true;
-            vm.mode = MeasureMode.fromIndex(prefs.getInt(Prefs.KEY_MEASURE_MODE, 0));
+            vm.mode = MeasureMode.fromIndex(prefs.getInt(Prefs.KEY_MEASURE_MODE, MeasureMode.POINTS.ordinal()));
             vm.unit = prefs.getDefaultUnit();
             vm.refChoice = prefs.getInt(Prefs.KEY_REF_CHOICE, 0);
             vm.phoneHeightText = formatInput(prefs.getPhoneHeight());
@@ -136,6 +149,8 @@ public class MeasureFragment extends BaseTabFragment
             }
         });
 
+        b.chipPoints.setOnClickListener(v -> setMode(MeasureMode.POINTS));
+        b.btnAddPoint.setOnClickListener(v -> addPoint());
         b.chipAngle.setOnClickListener(v -> setMode(MeasureMode.ANGLE));
         b.chipHeight.setOnClickListener(v -> setMode(MeasureMode.HEIGHT));
         b.chipReference.setOnClickListener(v -> setMode(MeasureMode.REFERENCE));
@@ -185,6 +200,9 @@ public class MeasureFragment extends BaseTabFragment
         feedback.click();
         restoreFrozenView();
         applyMode();
+        if (isTabActive()) {
+            updateBackend();
+        }
     }
 
     private void setRefChoice(int choice) {
@@ -198,11 +216,14 @@ public class MeasureFragment extends BaseTabFragment
             return;
         }
         MeasureMode m = vm.mode;
+        b.chipPoints.setSelected(m == MeasureMode.POINTS);
         b.chipAngle.setSelected(m == MeasureMode.ANGLE);
         b.chipHeight.setSelected(m == MeasureMode.HEIGHT);
         b.chipReference.setSelected(m == MeasureMode.REFERENCE);
         b.chipKnown.setSelected(m == MeasureMode.KNOWN);
-        b.groupAngle.setVisibility(m == MeasureMode.ANGLE ? View.VISIBLE : View.GONE);
+        b.groupPoints.setVisibility(m == MeasureMode.POINTS ? View.VISIBLE : View.GONE);
+        b.groupAngle.setVisibility(m == MeasureMode.ANGLE || (m == MeasureMode.POINTS && !arUsable)
+                ? View.VISIBLE : View.GONE);
         b.groupHeight.setVisibility(m == MeasureMode.HEIGHT ? View.VISIBLE : View.GONE);
         b.groupReference.setVisibility(m == MeasureMode.REFERENCE ? View.VISIBLE : View.GONE);
         b.groupKnown.setVisibility(m == MeasureMode.KNOWN ? View.VISIBLE : View.GONE);
@@ -212,6 +233,9 @@ public class MeasureFragment extends BaseTabFragment
         b.pointsOverlay.setPointCount(m == MeasureMode.REFERENCE ? 4 : 2);
         int noteRes;
         switch (m) {
+            case POINTS:
+                noteRes = arUsable ? R.string.note_points_ar : R.string.note_points_sensor;
+                break;
             case HEIGHT:
                 noteRes = R.string.note_height;
                 break;
@@ -298,6 +322,9 @@ public class MeasureFragment extends BaseTabFragment
     // ---- actions ----
 
     private void toggleFreeze() {
+        if (vm.mode == MeasureMode.POINTS) {
+            return;
+        }
         if (vm.frozen) {
             vm.frozen = false;
             vm.frozenElevation = Double.NaN;
@@ -331,6 +358,7 @@ public class MeasureFragment extends BaseTabFragment
 
     private void clearAll() {
         vm.resetWorking();
+        ar.requestClear();
         vm.pinned.clear();
         feedback.click();
         restoreFrozenView();
@@ -339,6 +367,16 @@ public class MeasureFragment extends BaseTabFragment
     }
 
     private void undo() {
+        if (vm.mode == MeasureMode.POINTS && (arUsable ? vm.arCount > 0 : vm.ptCount > 0)) {
+            if (arUsable) {
+                ar.requestUndo();
+            } else {
+                vm.ptCount--;
+            }
+            feedback.click();
+            refresh();
+            return;
+        }
         if (vm.mode == MeasureMode.HEIGHT && (!Double.isNaN(vm.baseAngle) || !Double.isNaN(vm.topAngle))) {
             if (!Double.isNaN(vm.baseAngle)) {
                 vm.baseAngle = Double.NaN;
@@ -371,6 +409,10 @@ public class MeasureFragment extends BaseTabFragment
         String note;
         String thumb = null;
         switch (vm.mode) {
+            case POINTS:
+                type = RecordType.POINTS;
+                note = getString(arUsable ? R.string.backend_ar : R.string.backend_sensor);
+                break;
             case HEIGHT:
                 type = RecordType.HEIGHT;
                 note = String.format(Locale.US, "D=%s, a=%.1f, b=%.1f", vm.distanceText, vm.topAngle, vm.baseAngle);
@@ -403,6 +445,122 @@ public class MeasureFragment extends BaseTabFragment
         return String.format(Locale.US, "ref=%.2f mm", mm);
     }
 
+    private void addPoint() {
+        if (arUsable) {
+            ar.requestAdd();
+            feedback.click();
+            return;
+        }
+        double e = currentElevation();
+        double az = heading.getHeading();
+        if (Double.isNaN(e) || Double.isNaN(az)) {
+            feedback.error();
+            Toast.makeText(requireContext(), R.string.err_no_heading, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        double alpha = GroundDistanceCalculator.alphaFromElevation(e, prefs.getAngleCorrection());
+        if (alpha <= GroundDistanceCalculator.MIN_ANGLE_DEG) {
+            feedback.error();
+            Toast.makeText(requireContext(), R.string.err_angle_small, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (vm.ptCount >= 2) {
+            vm.ptCount = 0;
+        }
+        vm.ptAlpha[vm.ptCount] = alpha;
+        vm.ptAzimuth[vm.ptCount] = az;
+        vm.ptCount++;
+        feedback.success();
+        refresh();
+    }
+
+    private final ArMeasureController.Listener arListener = new ArMeasureController.Listener() {
+        @Override
+        public void onStatus(boolean tracking, int pointCount, double distanceMeters) {
+            View root = b == null ? null : b.getRoot();
+            if (root == null) {
+                return;
+            }
+            root.post(() -> {
+                if (b == null) {
+                    return;
+                }
+                vm.arTracking = tracking;
+                vm.arCount = pointCount;
+                vm.arDistance = distanceMeters;
+                refresh();
+            });
+        }
+
+        @Override
+        public void onPlaceFailed() {
+            View root = b == null ? null : b.getRoot();
+            if (root != null) {
+                root.post(() -> {
+                    if (b != null) {
+                        feedback.error();
+                        Toast.makeText(requireContext(), R.string.ar_place_failed, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        }
+
+        @Override
+        public void onError() {
+            View root = b == null ? null : b.getRoot();
+            if (root != null) {
+                root.post(() -> {
+                    if (b != null && arActive) {
+                        fallBackFromAr();
+                    }
+                });
+            }
+        }
+    };
+
+    private void fallBackFromAr() {
+        vm.arFailed = true;
+        arUsable = false;
+        stopAr();
+        Toast.makeText(requireContext(), R.string.ar_unavailable_fallback, Toast.LENGTH_LONG).show();
+        applyMode();
+        updateBackend();
+    }
+
+    private void updateBackend() {
+        if (b == null || !PermissionHelper.hasCamera(requireContext())) {
+            return;
+        }
+        if (vm.mode == MeasureMode.POINTS && arUsable) {
+            stopCamera();
+            b.previewView.setVisibility(View.GONE);
+            b.arSurface.setVisibility(View.VISIBLE);
+            b.arOverlay.setVisibility(View.VISIBLE);
+            if (!arActive) {
+                boolean ok = ar.resume(requireActivity());
+                arActive = ok;
+                if (!ok) {
+                    if (!ar.isInstallPending()) {
+                        fallBackFromAr();
+                    }
+                }
+            }
+        } else {
+            stopAr();
+            b.previewView.setVisibility(View.VISIBLE);
+            b.arSurface.setVisibility(View.GONE);
+            b.arOverlay.setVisibility(View.GONE);
+            startCamera();
+        }
+    }
+
+    private void stopAr() {
+        if (arActive) {
+            ar.pause();
+            arActive = false;
+        }
+    }
+
     // ---- computation ----
 
     private void refresh() {
@@ -413,6 +571,34 @@ public class MeasureFragment extends BaseTabFragment
         String hint = "";
         double corr = prefs.getAngleCorrection();
         switch (vm.mode) {
+            case POINTS: {
+                b.resultLabel.setText(R.string.type_points);
+                if (arUsable) {
+                    if (vm.arCount >= 2 && !Double.isNaN(vm.arDistance)) {
+                        result = CalcResult.success(vm.arDistance);
+                    } else {
+                        result = CalcResult.failure(CalcError.NO_DATA);
+                    }
+                    hint = vm.arTracking ? pointsHint(vm.arCount) : getString(R.string.ar_move_phone);
+                    b.pointsStatus.setText(hint);
+                } else {
+                    if (vm.ptCount >= 2) {
+                        result = GroundPointsCalculator.distance(NumberParser.parse(vm.phoneHeightText),
+                                vm.ptAlpha[0], vm.ptAzimuth[0], vm.ptAlpha[1], vm.ptAzimuth[1]);
+                    } else {
+                        result = CalcResult.failure(tilt.isAvailable() && heading.isAvailable()
+                                ? CalcError.NO_DATA : CalcError.NO_SENSOR);
+                    }
+                    hint = pointsHint(vm.ptCount);
+                    b.pointsStatus.setText(hint);
+                }
+                if (b.arOverlay != null && result.ok) {
+                    b.arOverlay.setLabel(UnitFormatter.withUnit(requireContext(), result.value, vm.unit));
+                } else if (b.arOverlay != null) {
+                    b.arOverlay.setLabel("");
+                }
+                break;
+            }
             case ANGLE: {
                 double e = currentElevation();
                 if (Double.isNaN(e)) {
@@ -501,6 +687,15 @@ public class MeasureFragment extends BaseTabFragment
         }
     }
 
+    private String pointsHint(int count) {
+        if (count <= 0) {
+            return getString(R.string.hint_points_a);
+        } else if (count == 1) {
+            return getString(R.string.hint_points_b);
+        }
+        return getString(R.string.hint_points_done);
+    }
+
     private String fmtAngle(double v) {
         return Double.isNaN(v) ? UnitFormatter.DASH : String.format(Locale.US, "%.1f\u00B0", v);
     }
@@ -550,7 +745,7 @@ public class MeasureFragment extends BaseTabFragment
         b.getRoot().setKeepScreenOn(prefs.isKeepScreenOn());
         if (PermissionHelper.hasCamera(requireContext())) {
             b.permissionGate.hideGate();
-            startCamera();
+            updateBackend();
         } else {
             b.permissionGate.showGate();
             if (!askedPermission) {
@@ -561,6 +756,7 @@ public class MeasureFragment extends BaseTabFragment
         if (tilt.isAvailable()) {
             tilt.start(this);
         }
+        heading.start();
         refresh();
     }
 
@@ -571,7 +767,9 @@ public class MeasureFragment extends BaseTabFragment
         }
         b.getRoot().setKeepScreenOn(false);
         stopCamera();
+        stopAr();
         tilt.stop();
+        heading.stop();
         prefs.putString(Prefs.KEY_DISTANCE_D, vm.distanceText);
         prefs.putString(Prefs.KEY_REF_MM, vm.refMmText);
         prefs.putString(Prefs.KEY_OBJECT_HEIGHT, vm.objectHeightText);
@@ -623,6 +821,10 @@ public class MeasureFragment extends BaseTabFragment
 
     @Override
     public void onDestroyView() {
+        if (ar != null) {
+            stopAr();
+            ar.release();
+        }
         if (feedback != null) {
             feedback.release();
         }

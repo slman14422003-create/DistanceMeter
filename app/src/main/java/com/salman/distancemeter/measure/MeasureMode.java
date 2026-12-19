@@ -4,7 +4,8 @@ public enum MeasureMode {
     ANGLE,
     HEIGHT,
     REFERENCE,
-    KNOWN;
+    KNOWN,
+    POINTS;
 
     public boolean isPhotoMode() {
         return this == REFERENCE || this == KNOWN;

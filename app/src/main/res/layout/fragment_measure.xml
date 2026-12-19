@@ -9,6 +9,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <android.opengl.GLSurfaceView
+        android:id="@+id/arSurface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/frozenImage"
         android:layout_width="match_parent"
@@ -25,6 +31,12 @@
 
     <com.salman.distancemeter.ui.MeasureOverlayView
         android:id="@+id/pointsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <com.salman.distancemeter.ui.ArOverlayView
+        android:id="@+id/arOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />
@@ -49,10 +61,18 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/chipPoints"
+                    style="@style/Widget.DM.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mode_points" />
+
+                <TextView
                     android:id="@+id/chipAngle"
                     style="@style/Widget.DM.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
                     android:text="@string/mode_angle" />
 
                 <TextView
@@ -102,6 +122,28 @@
             android:background="@drawable/bg_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/space_m">
+
+            <LinearLayout
+                android:id="@+id/groupPoints"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_s"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/btnAddPoint"
+                    style="@style/Widget.DM.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/btn_add_point" />
+
+                <TextView
+                    android:id="@+id/pointsStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/groupAngle"

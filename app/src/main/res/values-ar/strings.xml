@@ -152,4 +152,18 @@
     <string name="cal_invalid">تحقق من القيم: الارتفاع 0.3–3 م، الخطوة 0.2–1.5 م، التصحيح ‎±15°، البعد البؤري 0.5–30 مم، الحساس 1–20 مم.</string>
     <string name="dialog_ok">موافق</string>
     <string name="dialog_cancel">إلغاء</string>
+    <string name="mode_points">نقطتان</string>
+    <string name="note_points_ar">حرّك الهاتف ببطء حتى يتعرف على الأسطح، وجّه الحلقة إلى النقطة الأولى واضغط إضافة نقطة، ثم الثانية. يعمل على أي سطح (واقع معزز).</string>
+    <string name="note_points_sensor">هذا الجهاز لا يدعم الواقع المعزز، لذلك تُقدَّر النقاط بحساسي الميلان والبوصلة. يجب أن تكون النقطتان على الأرض. الخطأ التقديري نحو 5–10 بالمئة.</string>
+    <string name="btn_add_point">إضافة نقطة</string>
+    <string name="hint_points_a">وجّه إلى النقطة الأولى واضغط إضافة نقطة.</string>
+    <string name="hint_points_b">الآن وجّه إلى النقطة الثانية.</string>
+    <string name="hint_points_done">تم. اضغط إضافة نقطة لبدء قياس جديد.</string>
+    <string name="ar_move_phone">حرّك الهاتف ببطء لاكتشاف الأسطح…</string>
+    <string name="ar_place_failed">لم يُعثر على سطح في المنتصف. اقترب أو حرّك الهاتف جانبيًا ببطء وحاول مجددًا.</string>
+    <string name="ar_unavailable_fallback">الواقع المعزز غير متاح على هذا الجهاز. سيتم استخدام وضع الحساسات.</string>
+    <string name="err_no_heading">قراءة البوصلة أو الميلان غير متاحة بعد.</string>
+    <string name="type_points">المسافة بين نقطتين</string>
+    <string name="backend_ar">واقع معزز (ARCore)</string>
+    <string name="backend_sensor">حساسات (نقاط أرضية)</string>
 </resources>

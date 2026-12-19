@@ -27,6 +27,8 @@ public final class RecordFormatter {
             return context.getString(R.string.type_walk);
         } else if (RecordType.AREA.equals(type)) {
             return context.getString(R.string.type_area);
+        } else if (RecordType.POINTS.equals(type)) {
+            return context.getString(R.string.type_points);
         } else if (RecordType.FAR.equals(type)) {
             return context.getString(R.string.type_far);
         }

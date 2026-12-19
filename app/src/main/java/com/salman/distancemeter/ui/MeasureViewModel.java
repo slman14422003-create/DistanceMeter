@@ -27,6 +27,13 @@ public class MeasureViewModel extends ViewModel {
     public String refMmText = "";
     public String objectHeightText = "";
     public final List<String> pinned = new ArrayList<>();
+    public final double[] ptAlpha = new double[2];
+    public final double[] ptAzimuth = new double[2];
+    public int ptCount;
+    public int arCount;
+    public double arDistance = Double.NaN;
+    public boolean arTracking;
+    public boolean arFailed;
 
     public MeasureViewModel() {
         resetPoints();
@@ -59,6 +66,9 @@ public class MeasureViewModel extends ViewModel {
         topAngle = Double.NaN;
         baseAngle = Double.NaN;
         bitmap = null;
+        ptCount = 0;
+        arCount = 0;
+        arDistance = Double.NaN;
         resetPoints();
     }
 }

@@ -152,4 +152,18 @@
     <string name="cal_invalid">Check the values: height 0.3–3 m, step 0.2–1.5 m, correction ±15°, focal 0.5–30 mm, sensor 1–20 mm.</string>
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>
+    <string name="mode_points">Two points</string>
+    <string name="note_points_ar">Move the phone slowly until surfaces are detected, aim the ring at the first point and press Add point, then the second. Works on any surface (AR).</string>
+    <string name="note_points_sensor">This device does not support AR, so ground points are estimated with the tilt and compass sensors. Both points must be on the ground. Error is about 5–10 percent.</string>
+    <string name="btn_add_point">Add point</string>
+    <string name="hint_points_a">Aim at the first point and press Add point.</string>
+    <string name="hint_points_b">Now aim at the second point.</string>
+    <string name="hint_points_done">Done. Press Add point to start a new measurement.</string>
+    <string name="ar_move_phone">Move the phone slowly to detect surfaces…</string>
+    <string name="ar_place_failed">No surface found at the center. Move closer or slowly sideways and try again.</string>
+    <string name="ar_unavailable_fallback">AR is not available on this device. Using sensor mode.</string>
+    <string name="err_no_heading">Compass or tilt reading is not available yet.</string>
+    <string name="type_points">Distance between two points</string>
+    <string name="backend_ar">AR (ARCore)</string>
+    <string name="backend_sensor">Sensors (ground points)</string>
 </resources>
