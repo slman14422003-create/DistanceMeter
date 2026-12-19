@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginStart="@dimen/space_l"
+    android:layout_marginEnd="@dimen/space_l"
+    android:background="@drawable/bg_gate_card"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/space_l">
+
+    <TextView
+        android:id="@+id/gateTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.DM.Title" />
+
+    <TextView
+        android:id="@+id/gateMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:textAppearance="@style/TextAppearance.DM.Caption"
+        android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/btnGateGrant"
+        style="@style/Widget.DM.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_m"
+        android:text="@string/gate_grant" />
+
+    <TextView
+        android:id="@+id/btnGateSettings"
+        style="@style/Widget.DM.ButtonSecondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/gate_open_settings" />
+
+    <TextView
+        android:id="@+id/btnGateDismiss"
+        style="@style/Widget.DM.ButtonSecondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/gate_continue_manual"
+        android:visibility="gone" />
+
+</LinearLayout>

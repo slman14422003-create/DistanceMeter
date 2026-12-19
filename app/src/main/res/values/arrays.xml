@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="compass_names">
+        <item>North</item>
+        <item>North-northeast</item>
+        <item>Northeast</item>
+        <item>East-northeast</item>
+        <item>East</item>
+        <item>East-southeast</item>
+        <item>Southeast</item>
+        <item>South-southeast</item>
+        <item>South</item>
+        <item>South-southwest</item>
+        <item>Southwest</item>
+        <item>West-southwest</item>
+        <item>West</item>
+        <item>West-northwest</item>
+        <item>Northwest</item>
+        <item>North-northwest</item>
+    </string-array>
+</resources>

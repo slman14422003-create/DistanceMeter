@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ImageView
+        android:id="@+id/frozenImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <com.salman.distancemeter.ui.ReticleView
+        android:id="@+id/reticle"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.salman.distancemeter.ui.MeasureOverlayView
+        android:id="@+id/pointsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/overlayContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_m"
+        android:paddingEnd="@dimen/space_m">
+
+        <HorizontalScrollView
+            android:id="@+id/chipScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipAngle"
+                    style="@style/Widget.DM.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mode_angle" />
+
+                <TextView
+                    android:id="@+id/chipHeight"
+                    style="@style/Widget.DM.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
+                    android:text="@string/mode_height" />
+
+                <TextView
+                    android:id="@+id/chipReference"
+                    style="@style/Widget.DM.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
+                    android:text="@string/mode_reference" />
+
+                <TextView
+                    android:id="@+id/chipKnown"
+                    style="@style/Widget.DM.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
+                    android:text="@string/mode_known" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/accuracyNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:background="@drawable/bg_note"
+            android:padding="12dp"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:id="@+id/inputCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="@dimen/space_m">
+
+            <LinearLayout
+                android:id="@+id/groupAngle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_phone_height"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+                <EditText
+                    android:id="@+id/inputPhoneHeight"
+                    style="@style/Widget.DM.EditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:autofillHints="@null"
+                    android:hint="@string/hint_meters"
+                    android:importantForAutofill="no" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupHeight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_distance_to_object"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+                <EditText
+                    android:id="@+id/inputDistance"
+                    style="@style/Widget.DM.EditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:autofillHints="@null"
+                    android:hint="@string/hint_meters"
+                    android:importantForAutofill="no" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnSetTop"
+                        style="@style/Widget.DM.Button"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/btn_set_top" />
+
+                    <TextView
+                        android:id="@+id/btnSetBase"
+                        style="@style/Widget.DM.ButtonSecondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:layout_weight="1"
+                        android:text="@string/btn_set_base" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/angleReadout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupReference"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_reference"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/refCard"
+                        style="@style/Widget.DM.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/ref_bank_card" />
+
+                    <TextView
+                        android:id="@+id/refManual"
+                        style="@style/Widget.DM.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:text="@string/ref_manual" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/inputRefMm"
+                    style="@style/Widget.DM.EditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:autofillHints="@null"
+                    android:hint="@string/hint_millimeters"
+                    android:importantForAutofill="no"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/refHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupKnown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_object_height"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+                <EditText
+                    android:id="@+id/inputObjectHeight"
+                    style="@style/Widget.DM.EditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:autofillHints="@null"
+                    android:hint="@string/hint_meters"
+                    android:importantForAutofill="no" />
+
+                <TextView
+                    android:id="@+id/focalInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.DM.Caption" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/resultCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="@dimen/space_m">
+
+            <TextView
+                android:id="@+id/resultLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/resultValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.DM.Display" />
+
+                <TextView
+                    android:id="@+id/resultUnit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
+                    android:layout_marginBottom="10dp"
+                    android:textAppearance="@style/TextAppearance.DM.Unit" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/resultHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.DM.Caption" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/actionRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnPin"
+                style="@style/Widget.DM.IconButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_pin"
+                android:src="@drawable/ic_pin" />
+
+            <ImageButton
+                android:id="@+id/btnUndo"
+                style="@style/Widget.DM.IconButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_undo"
+                android:src="@drawable/ic_undo" />
+
+            <ImageButton
+                android:id="@+id/btnClear"
+                style="@style/Widget.DM.IconButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_clear"
+                android:src="@drawable/ic_clear" />
+
+            <ImageButton
+                android:id="@+id/btnFreeze"
+                style="@style/Widget.DM.IconButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_freeze"
+                android:src="@drawable/ic_freeze" />
+
+            <ImageButton
+                android:id="@+id/btnUnit"
+                style="@style/Widget.DM.IconButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_unit"
+                android:src="@drawable/ic_unit" />
+
+            <ImageButton
+                android:id="@+id/btnMute"
+                style="@style/Widget.DM.IconButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_mute"
+                android:src="@drawable/ic_volume_on" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.salman.distancemeter.ui.PermissionGateView
+        android:id="@+id/permissionGate"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+</FrameLayout>

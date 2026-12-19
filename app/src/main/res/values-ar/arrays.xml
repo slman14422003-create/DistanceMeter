@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="compass_names">
+        <item>شمال</item>
+        <item>شمال شمال شرق</item>
+        <item>شمال شرق</item>
+        <item>شرق شمال شرق</item>
+        <item>شرق</item>
+        <item>شرق جنوب شرق</item>
+        <item>جنوب شرق</item>
+        <item>جنوب جنوب شرق</item>
+        <item>جنوب</item>
+        <item>جنوب جنوب غرب</item>
+        <item>جنوب غرب</item>
+        <item>غرب جنوب غرب</item>
+        <item>غرب</item>
+        <item>غرب شمال غرب</item>
+        <item>شمال غرب</item>
+        <item>شمال شمال غرب</item>
+    </string-array>
+</resources>

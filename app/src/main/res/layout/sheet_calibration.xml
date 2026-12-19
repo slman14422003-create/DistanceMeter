@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/cal_title"
+            android:textAppearance="@style/TextAppearance.DM.Title" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:text="@string/label_phone_height"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <EditText
+            android:id="@+id/calPhoneHeight"
+            style="@style/Widget.DM.EditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:autofillHints="@null"
+            android:hint="@string/hint_meters"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/cal_step_length"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <EditText
+            android:id="@+id/calStepLength"
+            style="@style/Widget.DM.EditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:autofillHints="@null"
+            android:hint="@string/hint_meters"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/cal_angle_correction"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <EditText
+            android:id="@+id/calAngleCorrection"
+            style="@style/Widget.DM.EditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:autofillHints="@null"
+            android:hint="@string/hint_degrees"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal|numberSigned" />
+
+        <TextView
+            android:id="@+id/liveAngle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <TextView
+            android:id="@+id/btnZeroAngle"
+            style="@style/Widget.DM.ButtonSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/cal_zero_angle" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:text="@string/cal_focal_mm"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <EditText
+            android:id="@+id/calFocalMm"
+            style="@style/Widget.DM.EditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:autofillHints="@null"
+            android:hint="@string/hint_auto"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/cal_sensor_mm"
+            android:textAppearance="@style/TextAppearance.DM.Caption" />
+
+        <EditText
+            android:id="@+id/calSensorMm"
+            style="@style/Widget.DM.EditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:autofillHints="@null"
+            android:hint="@string/hint_auto"
+            android:importantForAutofill="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnCalSave"
+                style="@style/Widget.DM.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/cal_save" />
+
+            <TextView
+                android:id="@+id/btnCalReset"
+                style="@style/Widget.DM.ButtonSecondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_s"
+                android:layout_weight="1"
+                android:text="@string/cal_reset" />
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

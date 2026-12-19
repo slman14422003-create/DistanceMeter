@@ -1,0 +1,38 @@
+BUILD
+  GitHub Actions: push to the repository; .github/workflows/build.yml produces the APK artifact.
+  Local: ./gradlew assembleDebug (JDK 17, Android SDK 34).
+
+NOT VERIFIED IN THE AUTHORING ENVIRONMENT
+  No Java compiler or Android SDK was available, so this code was never compiled or run.
+  Only XML well-formedness, resource references, ViewBinding ids, imports and
+  string key parity (en/ar) were checked by script. Expect to read the first build log.
+
+SELF-CHECKS (hand calculations to compare with the app)
+  Ground distance : h = 1.50 m, alpha = 45 deg        -> d = 1.50 m
+                    h = 1.50 m, alpha = 20 deg        -> d = 4.12 m
+                    alpha <= 1 deg                    -> error message
+  Height          : D = 10 m, top = 30 deg, base = 10 deg below -> H = 7.54 m
+                    base above eye level => base angle negative, H smaller
+  Reference       : card 85.60 mm = 428 px, object = 1000 px -> 200.0 mm (0.20 m)
+  Known object    : f = 4.3 mm, sensor long side 5.6 mm, image height 2000 px
+                    -> f_px = 1535.7; object 1.70 m spanning 500 px -> Z = 5.22 m
+  Far (Haversine) : A (0, 0), B (0, 1)   -> 111.19 km, bearing 90.0 deg (East)
+                    A (0, 0), B (1, 0)   -> 111.19 km, bearing 0.0 deg (North)
+  Area            : square of 100 m x 100 m walked at the equator -> about 10000 m2 (1 ha)
+
+DEVICE TESTS
+  1. First launch: Measure tab asks for camera; deny -> glass gate with Grant / Open settings.
+  2. Angle mode: aim at the ground foot of a wall 3-5 m away, compare with a tape measure.
+  3. Height mode: enter distance, press Set top and Set base, check the result.
+  4. Reference / Known object: Freeze, drag points, change unit, Pin; check History thumbnail.
+  5. Walk: allow location and activity recognition, walk 50 m, compare GPS and steps values.
+     Area mode: walk a loop, Finish, check m2 and ha. Pause/Resume must not add the gap.
+  6. Far: type two coordinates, change unit; invalid latitude shows an error; My location fills A or B.
+  7. Settings: switch language to Arabic (RTL layout, nav indicator mirrors), back to English.
+  8. Rotate the phone and send the app to background: inputs, pins and walk session persist.
+  9. Calibration: set zero at the horizon, change step length, save; values apply immediately.
+
+KNOWN LIMITS
+  - Walking tracking pauses while the app is in the background (no foreground service by design).
+  - Known-object mode assumes the preview covers the full sensor height in portrait.
+  - Real backdrop blur needs Android 12+; older versions use a dimmed fallback.
